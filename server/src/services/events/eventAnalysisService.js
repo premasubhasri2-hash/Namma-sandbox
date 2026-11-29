@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { Event } from "../../models/Event.js";
 import { analyzeEvent } from "../agents/eventIntelligenceAgent.js";
+import { readImage } from "../storage/imageStorage.js";
 
 const httpError = (status, message) => Object.assign(new Error(message), { status });
 
@@ -12,11 +13,24 @@ export async function analyzeReport(input) {
     if (!event) throw httpError(404, "Event not found");
 
     const [lng, lat] = event.location.coordinates;
+
+    // Use the event's newest stored photo unless a photo was sent with the request.
+    let image = input.image;
+    const latest = event.photos?.at(-1);
+    if (!image && latest) {
+      try {
+        const bytes = await readImage(latest.key);
+        image = { mimeType: latest.mimeType, base64: bytes.toString("base64") };
+      } catch {
+        // A missing file should not stop the analysis; it just runs without the photo.
+      }
+    }
+
     const analysis = await analyzeEvent({
       description: event.description,
       category: event.category,
       location: { lat, lng },
-      image: input.image,
+      image,
     });
 
     // Only the assessment is stored. We do NOT change the event's severity or

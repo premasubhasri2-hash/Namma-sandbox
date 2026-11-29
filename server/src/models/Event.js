@@ -33,6 +33,19 @@ const eventSchema = new mongoose.Schema(
 
     // Filled in later by the AI event analysis. Stays null until then.
     aiAnalysis: { type: mongoose.Schema.Types.Mixed, default: null },
+        photos: {
+      type: [
+        {
+          _id: false,
+          key: String,
+          url: String,
+          mimeType: String,
+          size: Number,
+          uploadedAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
 
     // Becomes a reference to the User once login exists.
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
