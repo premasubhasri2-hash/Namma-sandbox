@@ -9,6 +9,7 @@ import routingRoutes from "./routes/routingRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import { getUploadDir } from "./services/storage/imageStorage.js";
 
 export function createApp() {
   const app = express();
@@ -31,7 +32,8 @@ export function createApp() {
   app.use("/api/v1/routing", routingRoutes);
   app.use("/api/v1/dashboard", dashboardRoutes);
   app.use("/api/v1/ai", aiRoutes);
-    app.use("/api/v1/auth", authRoutes);
+  app.use("/api/v1/auth", authRoutes);
+  app.use("/uploads", express.static(getUploadDir(), { setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff") }));
   app.use(notFound);
   app.use(errorHandler);
   return app;
