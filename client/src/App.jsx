@@ -7,6 +7,9 @@ import TwinPage from '@/pages/TwinPage'
 import EventsPage from '@/pages/EventsPage'
 import ReportEventPage from '@/pages/ReportEventPage'
 import EventDetailPage from '@/pages/EventDetailPage'
+import SimulationsPage from '@/pages/SimulationsPage'
+import SimulationDetailPage from '@/pages/SimulationDetailPage'
+import InsightsPage from '@/pages/InsightsPage'
 
 export default function App() {
   return (
@@ -20,6 +23,9 @@ export default function App() {
             <Route path="/events" element={<EventsPage />} />
             <Route path="/events/new" element={<ReportEventPage />} />
             <Route path="/events/:id" element={<EventDetailPage />} />
+            <Route path="/simulations" element={<SimulationsPage />} />
+            <Route path="/simulations/:id" element={<SimulationDetailPage />} />
+            <Route path="/insights" element={<InsightsPage />} />
           </Route>
         </Route>
       </Routes>

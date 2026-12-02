@@ -5,6 +5,8 @@ import { useAuth } from '@/auth/AuthContext'
 const NAV = [
   { to: '/', label: 'Twin', end: true },
   { to: '/events', label: 'Events', end: false },
+  { to: '/simulations', label: 'History', end: false },
+  { to: '/insights', label: 'Insights', end: false },
 ]
 
 // The frame around every signed-in page: top bar with navigation and the user.

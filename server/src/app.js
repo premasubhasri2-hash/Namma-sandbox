@@ -10,6 +10,7 @@ import dashboardRoutes from "./routes/dashboardRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import { getUploadDir } from "./services/storage/imageStorage.js";
+import insightsRoutes from "./routes/insightsRoutes.js";
 
 export function createApp() {
   const app = express();
@@ -27,6 +28,7 @@ export function createApp() {
   });
 
   app.use("/api/v1/events", eventRoutes);
+  app.use("/api/v1/insights", insightsRoutes);
   app.use("/api/v1/simulations", simulationRoutes);
   app.use("/api/v1/twin", twinRoutes);
   app.use("/api/v1/routing", routingRoutes);

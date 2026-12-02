@@ -52,6 +52,7 @@ Rules:
 - This is a simulation on synthetic data. Do not claim any road is officially closed.
 - Be specific, not generic. Name the closed road(s) and the affected deliveries by their ids, and quote concrete figures from the facts: extra km, extra vehicle-minutes, extra cost, and the total delay of each plan.
 - Avoid vague phrases such as "balances service and operational impact". Say what actually happens, for example which delivery would be late and by how much, using only numbers from the facts.
+- When the recommendedStrategy is no_action_needed, say simply that no planned delivery uses the disrupted road, so the current plan stays. Do not list figures that are zero.
 - Do not include the assumptions; they are added separately.`;
 
 function buildUserText(facts, rejectedNumbers) {
