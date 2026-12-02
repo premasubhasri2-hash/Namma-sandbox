@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -38,7 +39,8 @@ async function runScenario(text) {
 }
 
 export default function TwinPage() {
-  const [text, setText] = useState('What if Northern Cross is blocked for 2 hours?')
+  const [params] = useSearchParams()
+  const [text, setText] = useState(params.get('q') ?? 'What if Northern Cross is blocked for 2 hours?')
 
   const twinQuery = useQuery({ queryKey: ['twin'], queryFn: async () => (await api.get('/twin/state')).data })
   const run = useMutation({ mutationFn: runScenario, onError: (error) => toast.error(error.message) })

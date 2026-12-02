@@ -7,14 +7,15 @@ import { uploadPhoto } from "../middleware/upload.js";
 import * as eventPhotos from "../controllers/eventPhotoController.js";
 import * as events from "../controllers/eventController.js";
 
-
 const router = Router();
 
-router.post("/", validate(createEventSchema), events.createEvent);
+// Reporting needs a signed-in user, so every event records who created it.
+router.post("/", authenticate, validate(createEventSchema), events.createEvent);
 router.get("/", events.listEvents);
 router.get("/nearby", events.nearbyEvents); // must come before "/:id"
 router.get("/:id", events.getEvent);
-router.patch("/:id/status",authenticate, requireRole("operator", "admin"), validate(updateStatusSchema), events.updateEventStatus);
+router.get("/:id/nearest-roads", events.nearestRoadsForEvent);
+router.patch("/:id/status", authenticate, requireRole("operator", "admin"), validate(updateStatusSchema), events.updateEventStatus);
 router.post("/:id/photo", authenticate, uploadPhoto, eventPhotos.addPhoto);
 
 export default router;
