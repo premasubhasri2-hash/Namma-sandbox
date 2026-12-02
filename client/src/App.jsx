@@ -4,6 +4,9 @@ import ProtectedRoute from '@/auth/ProtectedRoute'
 import AppShell from '@/components/AppShell'
 import SignInPage from '@/pages/SignInPage'
 import TwinPage from '@/pages/TwinPage'
+import EventsPage from '@/pages/EventsPage'
+import ReportEventPage from '@/pages/ReportEventPage'
+import EventDetailPage from '@/pages/EventDetailPage'
 
 export default function App() {
   return (
@@ -14,6 +17,9 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
             <Route path="/" element={<TwinPage />} />
+            <Route path="/events" element={<EventsPage />} />
+            <Route path="/events/new" element={<ReportEventPage />} />
+            <Route path="/events/:id" element={<EventDetailPage />} />
           </Route>
         </Route>
       </Routes>

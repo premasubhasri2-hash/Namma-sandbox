@@ -2,7 +2,10 @@ import { NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/auth/AuthContext'
 
-const NAV = [{ to: '/', label: 'Twin', end: true }]
+const NAV = [
+  { to: '/', label: 'Twin', end: true },
+  { to: '/events', label: 'Events', end: false },
+]
 
 // The frame around every signed-in page: top bar with navigation and the user.
 export default function AppShell() {
