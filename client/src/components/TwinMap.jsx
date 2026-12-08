@@ -126,6 +126,14 @@ export default function TwinMap({ twin, overlay, vanRoutes, className }) {
         paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 7, 16, 15] },
       })
       map.addLayer({
+        id: 'roads-closed-glow',
+        type: 'line',
+        source: 'roads',
+        filter: ['==', ['get', 'state'], 'closed'],
+        layout: { 'line-cap': 'round' },
+        paint: { 'line-color': '#D93A2B', 'line-width': 30, 'line-blur': 14, 'line-opacity': 0 },
+      })
+      map.addLayer({
         id: 'roads-line',
         type: 'line',
         source: 'roads',
@@ -142,6 +150,19 @@ export default function TwinMap({ twin, overlay, vanRoutes, className }) {
         filter: ['==', ['get', 'state'], 'closed'],
         layout: { 'line-cap': 'round' },
         paint: { 'line-color': '#ffffff', 'line-width': 2.5, 'line-dasharray': [0.1, 3] },
+      })
+      map.addSource('traffic', { type: 'geojson', data: EMPTY })
+      map.addLayer({
+        id: 'traffic-cars',
+        type: 'circle',
+        source: 'traffic',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2.2, 16, 4.5],
+          'circle-color': '#ffffff',
+          'circle-opacity': 0.95,
+          'circle-stroke-color': '#5B6B79',
+          'circle-stroke-width': 1.4,
+        },
       })
       map.addLayer({
         id: 'nodes',
@@ -182,6 +203,72 @@ export default function TwinMap({ twin, overlay, vanRoutes, className }) {
     map.fitBounds(bounds, { padding: { top: 60, bottom: 60, left: 60, right: 60 }, maxZoom: 16, duration: 0 })
     framed.current = true
   }, [twin])
+
+  // Background traffic: small cars drifting along every open road, and a red
+  // glow that pulses on closed roads. Both stop when the device asks for
+  // reduced motion (the glow then stays at a steady level).
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !twin) return undefined
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const closed = new Set(overlay.closed)
+
+    const cars = []
+    twin.roadsGeoJSON.features.forEach((feature, roadIndex) => {
+      if (closed.has(feature.properties.id)) return
+      const coords = feature.geometry.coordinates
+      const lengths = coords.slice(1).map((c, i) => Math.hypot(c[0] - coords[i][0], c[1] - coords[i][1]))
+      const total = lengths.reduce((a, b) => a + b, 0)
+      if (total === 0) return
+      for (let n = 0; n < 2; n++) {
+        cars.push({
+          coords,
+          lengths,
+          total,
+          direction: n === 0 ? 1 : -1,
+          phase: (roadIndex * 0.37 + n * 0.5) % 1,
+          secondsPerTrip: 16 + ((roadIndex * 7 + n * 5) % 14),
+        })
+      }
+    })
+
+    const started = performance.now()
+    let frame
+    const tick = (now) => {
+      const glow = map.getLayer('roads-closed-glow')
+      const traffic = map.getSource('traffic')
+      if (glow && traffic) {
+        const seconds = (now - started) / 1000
+        map.setPaintProperty(
+          'roads-closed-glow',
+          'line-opacity',
+          closed.size === 0 ? 0 : reduceMotion ? 0.3 : 0.2 + 0.16 * Math.sin(seconds * 2.4),
+        )
+        const t = reduceMotion ? 0 : seconds
+        traffic.setData({
+          type: 'FeatureCollection',
+          features: cars.map((car) => {
+            const progress = (((t / car.secondsPerTrip) * car.direction + car.phase) % 1 + 1) % 1
+            const { lngLat } = pointAlong(car.coords, car.lengths, car.total, progress)
+            return { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: lngLat } }
+          }),
+        })
+      }
+      if (!reduceMotion) frame = requestAnimationFrame(tick)
+    }
+    // Starts right away. Until the map's layers exist, each pass does nothing.
+    frame = requestAnimationFrame(tick)
+    // If the layers were not ready for the single reduced-motion pass, retry briefly.
+    const retry = reduceMotion ? setInterval(() => tick(performance.now()), 400) : null
+    const stopRetry = reduceMotion ? setTimeout(() => clearInterval(retry), 4000) : null
+
+    return () => {
+      cancelAnimationFrame(frame)
+      if (retry) clearInterval(retry)
+      if (stopRetry) clearTimeout(stopRetry)
+      if (map.getSource('traffic')) map.getSource('traffic').setData(EMPTY)
+    }
+  }, [twin, overlay])
 
   // Vans drive along their routes, looping. Skipped when the person's device is
   // set to reduce motion.

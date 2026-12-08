@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import RainOverlay from '@/components/RainOverlay'
 import ResultPanel from '@/components/ResultPanel'
 import TwinMap from '@/components/TwinMap'
 import { api } from '@/lib/api'
@@ -48,12 +49,14 @@ export default function TwinPage() {
   const overlay = useMemo(() => (run.data ? buildOverlay(run.data.simulation) : NO_OVERLAY), [run.data])
   const result = run.data?.orchestration
   const twin = twinQuery.data
+  const raining = Boolean(result?.completed && /water|flood|rain/i.test(result.input ?? ''))
   const vanRoutes = useMemo(() => vanRoutesFor(twin, run.data?.simulation), [twin, run.data])
 
   return (
     <div className="flex grow flex-wrap">
       <main className="relative min-w-0 flex-[2.2_1_640px]">
         <TwinMap twin={twin} overlay={overlay} vanRoutes={vanRoutes} className="h-[calc(100vh-4.5rem)] min-h-[520px] w-full" />
+        <RainOverlay active={raining} />
         {twinQuery.isError && (
           <p className="absolute left-4 top-4 rounded-md bg-card px-3 py-2 text-sm text-destructive shadow">
             Could not load the network: {twinQuery.error.message}

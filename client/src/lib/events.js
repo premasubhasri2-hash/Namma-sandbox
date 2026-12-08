@@ -1,12 +1,12 @@
 import { Ban, CarFront, Droplets, Info, TrafficCone, Users } from 'lucide-react'
 
 export const CATEGORIES = [
-  { value: 'waterlogging', label: 'Waterlogging', icon: Droplets },
-  { value: 'road_closure', label: 'Road closure', icon: Ban },
-  { value: 'construction', label: 'Construction', icon: TrafficCone },
-  { value: 'public_gathering', label: 'Public gathering', icon: Users },
-  { value: 'accident', label: 'Accident', icon: CarFront },
-  { value: 'other', label: 'Other', icon: Info },
+  { value: 'waterlogging', tint: '#DCEBF5', label: 'Waterlogging', icon: Droplets },
+  { value: 'road_closure', tint: '#F6DAD6', label: 'Road closure', icon: Ban },
+  { value: 'construction', tint: '#FBEBCB', label: 'Construction', icon: TrafficCone },
+  { value: 'public_gathering', tint: '#E8DCEE', label: 'Public gathering', icon: Users },
+  { value: 'accident', tint: '#F6DAD6', label: 'Accident', icon: CarFront },
+  { value: 'other', tint: '#E4E9ED', label: 'Other', icon: Info },
 ]
 
 export const SEVERITIES = ['low', 'medium', 'high', 'critical']

@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '@/auth/AuthContext'
+import PageTransition from '@/components/PageTransition'
 
 const NAV = [
   { to: '/', label: 'Twin', end: true },
@@ -14,7 +15,7 @@ export default function AppShell() {
   const { user, logout } = useAuth()
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-[radial-gradient(circle,#DDE3E8_1px,transparent_1.3px)] [background-size:24px_24px]">
       <header className="flex min-h-16 flex-wrap items-center gap-x-8 gap-y-2 border-b bg-card px-6">
         <div className="flex items-center gap-2.5">
           <svg width="28" height="28" viewBox="0 0 34 34" aria-hidden="true">
@@ -54,7 +55,9 @@ export default function AppShell() {
         </div>
       </header>
 
-      <Outlet />
+      <PageTransition>
+        <Outlet />
+      </PageTransition>
     </div>
   )
 }
