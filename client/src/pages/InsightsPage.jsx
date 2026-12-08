@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import CountUp from '@/components/CountUp'
+import PageHeader from '@/components/PageHeader'
 import { api } from '@/lib/api'
 import { categoryOf, statusOf } from '@/lib/events'
 import { STRATEGY } from '@/lib/simulations'
@@ -59,12 +60,9 @@ export default function InsightsPage() {
   const categoryData = events.byCategory.map((r) => ({ name: categoryOf(r.category).label, count: r.count }))
 
   return (
+    <>
+    <PageHeader title="Insights" subtitle="What the twin has been asked, and what it found. All figures come from stored simulation results." />
     <main className="mx-auto w-full max-w-5xl space-y-10 px-6 py-8">
-      <div>
-        <h1 className="font-heading text-3xl font-bold tracking-tight">Insights</h1>
-        <p className="mt-1 text-muted-foreground">What the twin has been asked, and what it found. All figures come from stored simulation results.</p>
-      </div>
-
       <div className="grid gap-8 border-y py-6 sm:grid-cols-3">
         <Stat value={sims.total} label="simulations run" />
         <Stat value={events.total} label="events reported" />
@@ -161,5 +159,6 @@ export default function InsightsPage() {
         </p>
       )}
     </main>
+    </>
   )
 }
