@@ -93,7 +93,7 @@ export default function EventDetailPage() {
             <div className="flex flex-wrap gap-3">
               {photos.map((photo) => (
                 <a key={photo.key} href={photo.url} target="_blank" rel="noreferrer">
-                  <img src={photo.url} alt={`Photo of ${event.title}`} className="h-40 rounded-md border object-cover" />
+                  <img src={photo.url} alt={`Photo of ${event.title}`} className="h-56 rounded-md border object-cover" />
                 </a>
               ))}
             </div>

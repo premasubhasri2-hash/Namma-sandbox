@@ -5,11 +5,19 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import AgentPipeline from '@/components/AgentPipeline'
+import MapLegend from '@/components/MapLegend'
 import RainOverlay from '@/components/RainOverlay'
 import ResultPanel from '@/components/ResultPanel'
 import TwinMap from '@/components/TwinMap'
 import { api } from '@/lib/api'
 import { buildOverlay } from '@/lib/overlay'
+
+const SUGGESTIONS = [
+  'Northern Cross is blocked by waterlogging for 120 minutes',
+  'Central Connector is blocked for 90 minutes',
+  'East Rise is slowed by 20 extra minutes per trip for 3 hours',
+]
 
 const NO_OVERLAY = { closed: [], slow: [], reroute: [] }
 
@@ -57,8 +65,9 @@ export default function TwinPage() {
       <main className="relative min-w-0 flex-[2.2_1_640px]">
         <TwinMap twin={twin} overlay={overlay} vanRoutes={vanRoutes} className="h-[calc(100vh-4.5rem)] min-h-[520px] w-full" />
         <RainOverlay active={raining} />
+        <MapLegend />
         {twinQuery.isError && (
-          <p className="absolute left-4 top-4 rounded-md bg-card px-3 py-2 text-sm text-destructive shadow">
+          <p className="absolute left-1/2 top-4 -translate-x-1/2 rounded-md bg-card px-3 py-2 text-sm text-destructive shadow">
             Could not load the network: {twinQuery.error.message}
           </p>
         )}
@@ -77,6 +86,37 @@ export default function TwinPage() {
             {run.isPending ? 'Running the agents...' : 'Run simulation'}
           </Button>
         </div>
+
+        {!result && !run.isPending && (
+          <div className="space-y-6 border-t pt-5">
+            <div className="space-y-2.5">
+              <p className="text-sm font-semibold">Try one of these</p>
+              <div className="flex flex-col gap-2">
+                {SUGGESTIONS.map((line) => (
+                  <button
+                    key={line}
+                    type="button"
+                    onClick={() => setText(line)}
+                    className="rounded-md border px-3 py-2 text-left text-sm hover:border-primary hover:bg-muted/50"
+                  >
+                    {line}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-3">
+              <p className="text-sm font-semibold">What happens when you run it</p>
+              <AgentPipeline />
+            </div>
+          </div>
+        )}
+
+        {run.isPending && (
+          <div className="space-y-3 border-t pt-5">
+            <p className="text-sm font-semibold">Working through the agents in order</p>
+            <AgentPipeline running />
+          </div>
+        )}
 
         {result && result.completed && <ResultPanel result={result} />}
 
