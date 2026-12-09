@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import LocationPicker from '@/components/LocationPicker'
+import PageHeader from '@/components/PageHeader'
 import { api } from '@/lib/api'
 import { CATEGORIES, FIELD, SEVERITIES, inRegion } from '@/lib/events'
 
@@ -118,12 +119,14 @@ export default function ReportEventPage() {
   const error = (message) => message && <p className="text-sm text-destructive">{message}</p>
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-6 py-8">
-      <h1 className="font-heading text-3xl font-bold tracking-tight">Report an event</h1>
-      <p className="mt-1 text-muted-foreground">Tell the operators about a disruption on the road. They check it before it affects any plan.</p>
-
+    <>
+      <PageHeader
+        title="Report an event"
+        subtitle="Tell the operators about a disruption on the road. They check it before it affects any plan."
+      />
+      <main className="mx-auto w-full max-w-5xl px-6 py-8">
       <form
-        className="mt-8 grid gap-10 md:grid-cols-2"
+        className="grid gap-10 md:grid-cols-2"
         onSubmit={handleSubmit((values) => mutation.mutate({ values, photos }))}
         noValidate
       >
@@ -219,5 +222,6 @@ export default function ReportEventPage() {
         </div>
       </form>
     </main>
+    </>
   )
 }

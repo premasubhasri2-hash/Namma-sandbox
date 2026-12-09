@@ -58,6 +58,15 @@ export default function AppShell() {
       <PageTransition>
         <Outlet />
       </PageTransition>
+
+      <footer className="border-t bg-card">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-6 py-5 text-sm text-muted-foreground">
+          <p>
+            <span className="font-semibold text-foreground">Namma Sandbox</span>, an agentic digital twin for urban logistics.
+          </p>
+          <p>Synthetic demo data, not live traffic or road data. Map data from OpenStreetMap contributors.</p>
+        </div>
+      </footer>
     </div>
   )
 }

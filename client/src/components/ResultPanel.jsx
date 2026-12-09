@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import AgentPipeline from '@/components/AgentPipeline'
 import CountUp from '@/components/CountUp'
 
 const RISK_STYLE = {
@@ -144,6 +145,13 @@ export default function ResultPanel({ result }) {
           {result.plan.warnings.length > 0 && ` ${result.plan.warnings.join(' ')}`}
         </p>
       )}
+
+      <details className="border-t pt-4 text-sm">
+        <summary className="cursor-pointer font-medium">How the agents ran</summary>
+        <div className="mt-3">
+          <AgentPipeline steps={result.steps} />
+        </div>
+      </details>
 
       <details className="border-t pt-4 text-sm text-muted-foreground">
         <summary className="cursor-pointer font-medium text-foreground">Assumptions and checks</summary>
